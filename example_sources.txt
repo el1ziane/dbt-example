@@ -1,0 +1,70 @@
+# Versão do formato dos arquivos de propriedades do dbt
+version: 2
+
+# Fontes: tabelas que já existem no banco e não são criadas pelo dbt
+sources:
+  # Nome da fonte, usado em {{ source('raw_data_warehouse', 'orders') }}
+  - name: raw_data_warehouse
+    # Banco onde estão os dados (no BigQuery, é o ID do projeto)
+    database: raw
+    # Schema onde estão as tabelas (no BigQuery, é o dataset)
+    schema: public
+    # Descrição exibida na documentação do dbt
+    description: "Dados brutos extraídos do sistema transacional"
+    # Ferramenta ou processo que carrega os dados (apenas informativo)
+    loader: emr
+    # Coluna com a data de carga, usada para verificar a atualização dos dados
+    loaded_at_field: _loaded_at
+    # Metadados livres, exibidos na documentação
+    meta:
+      # Indica se há dados pessoais (PII)
+      contains_pii: true
+      # Equipe responsável pelos dados
+      owner: "@team_data"
+    # Etiquetas para agrupar e selecionar recursos
+    tags: [ecom, raw]
+    # Regras de atualização, verificadas com "dbt source freshness"
+    freshness:
+      # Gera aviso se os dados tiverem mais de 2 horas
+      warn_after:
+        count: 2
+        period: hour
+      # Gera erro se os dados tiverem mais de 4 horas
+      error_after:
+        count: 4
+        period: hour
+    # Define quais nomes o dbt coloca entre aspas no SQL
+    quoting:
+      database: false
+      schema: false
+      # O nome da tabela vai entre aspas, preservando maiúsculas e minúsculas
+      identifier: true
+    # Tabelas que pertencem a esta fonte
+    tables:
+      # Nome usado dentro do dbt
+      - name: orders
+        # Nome real da tabela no banco
+        identifier: Orders_Raw
+        description: "Tabela contendo dados brutos de pedidos"
+        # Substitui, só nesta tabela, a coluna de data de carga definida na fonte
+        loaded_at_field: updated_at
+        # Documentação e testes das colunas
+        columns:
+          - name: id
+            description: "Identificador único do pedido"
+            # Testes executados com "dbt test"
+            tests:
+              # Não permite valores repetidos
+              - unique
+              # Não permite valores nulos
+              - not_null
+          - name: customer_id
+            description: "Identificador do cliente"
+            tests:
+              - not_null
+              # Todo customer_id precisa existir em customers.id
+              - relationships:
+                  # Modelo de referência
+                  to: ref('customers')
+                  # Coluna comparada no modelo de referência
+                  field: id

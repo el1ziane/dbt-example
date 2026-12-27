@@ -1,0 +1,354 @@
+version: 2
+
+sources:
+  - name: northwind
+    description: "Dados brutos do ERP Northwind"
+    schema: dbt_dw_seeds
+    tables:
+      - name: categories
+        description: "Categorias dos produtos."
+        columns:
+          - name: category_id
+            description: "Identificador único da categoria."
+            tests:
+              - unique
+              - not_null
+          - name: category_name
+            description: "Nome da categoria."
+            tests:
+              - not_null
+          - name: description
+            description: "Descrição da categoria."
+          - name: picture
+            description: "Imagem da categoria."
+      - name: customer_customer_demo
+        description: "Ligação entre clientes e perfis demográficos."
+        columns:
+          - name: customer_id
+            description: "Identificador do cliente."
+            tests:
+              - not_null
+          - name: customer_type_id
+            description: "Identificador do perfil demográfico."
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'customer_demographics')
+                    field: customer_type_id
+      - name: customer_demographics
+        description: "Perfis demográficos de clientes."
+        columns:
+          - name: customer_type_id
+            description: "Identificador único do perfil demográfico."
+            tests:
+              - unique
+              - not_null
+          - name: customer_desc
+            description: "Descrição do perfil."
+      - name: customers
+        description: "Clientes da empresa."
+        columns:
+          - name: customer_id
+            description: "Identificador único do cliente."
+            tests:
+              - unique
+              - not_null
+          - name: company_name
+            description: "Nome da empresa cliente."
+            tests:
+              - not_null
+          - name: contact_name
+            description: "Nome do contato."
+          - name: contact_title
+            description: "Cargo do contato."
+          - name: address
+            description: "Endereço."
+          - name: city
+            description: "Cidade."
+          - name: region
+            description: "Região ou estado."
+          - name: postal_code
+            description: "Código postal."
+          - name: country
+            description: "País."
+          - name: phone
+            description: "Telefone."
+          - name: fax
+            description: "Fax."
+      - name: employees
+        description: "Funcionários da empresa."
+        columns:
+          - name: employee_id
+            description: "Identificador único do funcionário."
+            tests:
+              - unique
+              - not_null
+          - name: last_name
+            description: "Sobrenome."
+            tests:
+              - not_null
+          - name: first_name
+            description: "Nome."
+            tests:
+              - not_null
+          - name: title
+            description: "Cargo."
+          - name: title_of_courtesy
+            description: "Pronome de tratamento."
+          - name: birth_date
+            description: "Data de nascimento."
+          - name: hire_date
+            description: "Data de contratação."
+          - name: address
+            description: "Endereço."
+          - name: city
+            description: "Cidade."
+          - name: region
+            description: "Região ou estado."
+          - name: postal_code
+            description: "Código postal."
+          - name: country
+            description: "País."
+          - name: home_phone
+            description: "Telefone residencial."
+          - name: extension
+            description: "Ramal."
+          - name: photo
+            description: "Foto."
+          - name: notes
+            description: "Observações sobre o funcionário."
+          - name: reports_to
+            description: "Identificador do gestor do funcionário."
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'employees')
+                    field: employee_id
+          - name: photo_path
+            description: "Caminho do arquivo da foto."
+      - name: employee_territories
+        description: "Ligação entre funcionários e territórios."
+        columns:
+          - name: employee_id
+            description: "Identificador do funcionário."
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'employees')
+                    field: employee_id
+          - name: territory_id
+            description: "Identificador do território."
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'territories')
+                    field: territory_id
+      - name: order_details
+        description: "Itens de cada pedido."
+        columns:
+          - name: order_id
+            description: "Identificador do pedido."
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'orders')
+                    field: order_id
+          - name: product_id
+            description: "Identificador do produto."
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'products')
+                    field: product_id
+          - name: unit_price
+            description: "Preço unitário na venda."
+            tests:
+              - not_null
+          - name: quantity
+            description: "Quantidade vendida."
+            tests:
+              - not_null
+          - name: discount
+            description: "Desconto aplicado (fração de 0 a 1)."
+      - name: orders
+        description: "Pedidos feitos pelos clientes."
+        columns:
+          - name: order_id
+            description: "Identificador único do pedido."
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: "Identificador do cliente."
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'customers')
+                    field: customer_id
+          - name: employee_id
+            description: "Funcionário responsável pelo pedido."
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'employees')
+                    field: employee_id
+          - name: order_date
+            description: "Data do pedido."
+            tests:
+              - not_null
+          - name: required_date
+            description: "Data limite para entrega."
+          - name: shipped_date
+            description: "Data de envio."
+          - name: ship_via
+            description: "Transportadora usada."
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'shippers')
+                    field: shipper_id
+          - name: freight
+            description: "Valor do frete."
+          - name: ship_name
+            description: "Nome do destinatário."
+          - name: ship_address
+            description: "Endereço de entrega."
+          - name: ship_city
+            description: "Cidade de entrega."
+          - name: ship_region
+            description: "Região de entrega."
+          - name: ship_postal_code
+            description: "Código postal de entrega."
+          - name: ship_country
+            description: "País de entrega."
+      - name: products
+        description: "Produtos vendidos."
+        columns:
+          - name: product_id
+            description: "Identificador único do produto."
+            tests:
+              - unique
+              - not_null
+          - name: product_name
+            description: "Nome do produto."
+            tests:
+              - not_null
+          - name: supplier_id
+            description: "Identificador do fornecedor."
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'suppliers')
+                    field: supplier_id
+          - name: category_id
+            description: "Identificador da categoria."
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'categories')
+                    field: category_id
+          - name: quantity_per_unit
+            description: "Quantidade por embalagem."
+          - name: unit_price
+            description: "Preço unitário."
+          - name: units_in_stock
+            description: "Unidades em estoque."
+          - name: units_on_order
+            description: "Unidades encomendadas."
+          - name: reorder_level
+            description: "Nível mínimo para reposição."
+          - name: discontinued
+            description: "Indica se o produto saiu de linha (1 = sim)."
+      - name: region
+        description: "Regiões de vendas."
+        columns:
+          - name: region_id
+            description: "Identificador único da região."
+            tests:
+              - unique
+              - not_null
+          - name: region_description
+            description: "Nome da região."
+      - name: shippers
+        description: "Transportadoras."
+        columns:
+          - name: shipper_id
+            description: "Identificador único da transportadora."
+            tests:
+              - unique
+              - not_null
+          - name: company_name
+            description: "Nome da transportadora."
+            tests:
+              - not_null
+          - name: phone
+            description: "Telefone."
+      - name: suppliers
+        description: "Fornecedores dos produtos."
+        columns:
+          - name: supplier_id
+            description: "Identificador único do fornecedor."
+            tests:
+              - unique
+              - not_null
+          - name: company_name
+            description: "Nome do fornecedor."
+            tests:
+              - not_null
+          - name: contact_name
+            description: "Nome do contato."
+          - name: contact_title
+            description: "Cargo do contato."
+          - name: address
+            description: "Endereço."
+          - name: city
+            description: "Cidade."
+          - name: region
+            description: "Região ou estado."
+          - name: postal_code
+            description: "Código postal."
+          - name: country
+            description: "País."
+          - name: phone
+            description: "Telefone."
+          - name: fax
+            description: "Fax."
+          - name: homepage
+            description: "Página na internet."
+      - name: territories
+        description: "Territórios de vendas."
+        columns:
+          - name: territory_id
+            description: "Identificador único do território."
+            tests:
+              - unique
+              - not_null
+          - name: territory_description
+            description: "Nome do território."
+          - name: region_id
+            description: "Identificador da região."
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('northwind', 'region')
+                    field: region_id
+      - name: us_states
+        description: "Estados dos Estados Unidos."
+        columns:
+          - name: state_id
+            description: "Identificador único do estado."
+            tests:
+              - unique
+              - not_null
+          - name: state_name
+            description: "Nome do estado."
+          - name: state_abbr
+            description: "Sigla do estado."
+          - name: state_region
+            description: "Região do país."
